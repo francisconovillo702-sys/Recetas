@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Recetario Visual</title>
+    <link rel="preconnect" href="https://images.unsplash.com" />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <main class="app-shell">
+      <section class="hero">
+        <div>
+          <p class="eyebrow">Cocina casera premium</p>
+          <h1>Recetario Visual</h1>
+          <p class="subtitle">Recetas luminosas, organizadas y listas para inspirar tu próxima comida.</p>
+        </div>
+        <div class="hero-actions">
+          <button class="profile-button secondary-action" id="openRules" aria-label="Ver reglas">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5V5a2 2 0 0 1 2-2h11a3 3 0 0 1 3 3v14H6a2 2 0 0 1-2-2Zm2 .5a2 2 0 0 1 2-2h12"/></svg>
+          </button>
+          <button class="profile-button" id="openAddRecipe" aria-label="Añadir receta">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14m-7-7h14"/></svg>
+          </button>
+        </div>
+      </section>
+
+      <section class="ai-panel">
+        <div>
+          <p class="eyebrow">IA moderadora activa</p>
+          <h2>Catálogo familiar y seguro</h2>
+        </div>
+        <p>Las recetas nuevas se revisan automáticamente y se eliminan si contienen contenido subido de tono, ofensivo o fuera de las reglas.</p>
+      </section>
+
+      <section class="search-panel" aria-label="Buscar recetas">
+        <span class="search-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="m21 21-4.7-4.7m2.2-5.3a7.5 7.5 0 1 1-15 0 7.5 7.5 0 0 1 15 0Z"/></svg>
+        </span>
+        <input id="recipeSearch" type="search" placeholder="Buscar por receta o ingrediente" autocomplete="off" />
+      </section>
+
+      <nav class="category-strip" aria-label="Categorías">
+        <button class="chip active" data-category="Todas">Todas</button>
+        <button class="chip" data-category="Desayuno">Desayuno</button>
+        <button class="chip" data-category="Almuerzo">Almuerzo</button>
+        <button class="chip" data-category="Cena">Cena</button>
+        <button class="chip" data-category="Postres">Postres</button>
+        <button class="chip" data-category="Snacks">Snacks</button>
+      </nav>
+
+      <section class="section-heading">
+        <div>
+          <p>Catálogo destacado</p>
+          <h2>Recetas para hoy</h2>
+        </div>
+        <span id="recipeCount">0 recetas</span>
+      </section>
+
+      <section id="recipeGrid" class="recipe-grid" aria-live="polite"></section>
+    </main>
+
+    <template id="recipeCardTemplate">
+      <article class="recipe-card">
+        <div class="image-wrap">
+          <img alt="" />
+          <div class="glass-badge">
+            <span class="badge-icon"></span>
+            <strong class="badge-time"></strong>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="title-row">
+            <div>
+              <p class="category-label"></p>
+              <h3></h3>
+            </div>
+            <span class="difficulty"></span>
+          </div>
+
+          <div class="meta-row">
+            <span class="ingredient-total"></span>
+            <span class="dot"></span>
+            <span class="prep-time"></span>
+          </div>
+
+          <ul class="ingredient-list"></ul>
+
+          <div class="owner-actions" hidden>
+            <button class="edit-recipe" type="button">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 20 9-9-4-4-9 9-2 6 6-2Zm2-11 4 4"/></svg>
+              Editar
+            </button>
+            <button class="delete-recipe" type="button">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18m-2 0-.7 13.2A2 2 0 0 1 16.3 21H7.7a2 2 0 0 1-2-1.8L5 6m3 0V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2m-6 5v6m4-6v6"/></svg>
+              Eliminar
+            </button>
+          </div>
+
+          <button class="view-button" type="button">
+            Ver receta completa
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
+          </button>
+        </div>
+      </article>
+    </template>
+
+    <dialog class="recipe-dialog" id="recipeDetail">
+      <div class="dialog-card detail-card">
+        <button class="icon-button close-detail" aria-label="Cerrar receta">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+        <img class="detail-image" alt="" />
+        <div class="detail-content">
+          <p class="category-label detail-category"></p>
+          <h2 class="detail-title"></h2>
+          <div class="detail-meta"></div>
+          <h3>Procedimiento</h3>
+          <ol class="procedure-list"></ol>
+        </div>
+      </div>
+    </dialog>
+
+    <dialog class="recipe-dialog" id="addRecipeDialog">
+      <form class="dialog-card add-card" id="addRecipeForm" method="dialog" novalidate>
+        <button class="icon-button close-add" type="button" aria-label="Cerrar formulario">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+
+        <div class="form-header">
+          <p class="eyebrow">Nueva receta</p>
+          <h2 id="recipeFormTitle">Añadir receta</h2>
+          <p>Primero crea tu cuenta para guardar recetas con foto, ingredientes, tiempo y procedimiento.</p>
+        </div>
+
+        <section class="account-step" id="accountStep">
+          <label>
+            Mail
+            <input name="email" type="email" placeholder="tu@mail.com" required />
+          </label>
+          <label>
+            Crear contraseña
+            <input name="password" type="password" minlength="8" placeholder="Mínimo 8 caracteres" required />
+          </label>
+          <button class="view-button" id="createAccount" type="button">Crear cuenta y continuar</button>
+        </section>
+
+        <section class="recipe-step locked" id="recipeStep" aria-disabled="true">
+          <div class="created-account" id="createdAccount"></div>
+
+          <label>
+            Foto de referencia
+            <input name="photo" type="file" accept="image/*" />
+          </label>
+          <label>
+            URL de foto
+            <input name="photoUrl" type="url" placeholder="https://..." />
+          </label>
+          <div class="photo-preview" id="photoPreview">Vista previa</div>
+
+          <div class="field-grid">
+            <label>
+              Nombre
+              <input name="recipeName" type="text" placeholder="Ej. Sopa de calabaza" required />
+            </label>
+            <label>
+              Categoría
+              <select name="category" required>
+                <option>Desayuno</option>
+                <option>Almuerzo</option>
+                <option>Cena</option>
+                <option>Postres</option>
+                <option>Snacks</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="field-grid">
+            <label>
+              Tiempo de cocción
+              <input name="cookTime" type="text" placeholder="Ej. 35 min" required />
+            </label>
+            <label>
+              Dificultad
+              <select name="difficulty" required>
+                <option>Fácil</option>
+                <option>Media</option>
+                <option>Difícil</option>
+              </select>
+            </label>
+          </div>
+
+          <label>
+            Ingredientes
+            <textarea name="ingredients" rows="4" placeholder="Un ingrediente por línea. Ej. 🥕 2 zanahorias" required></textarea>
+          </label>
+
+          <label>
+            Procedimiento
+            <textarea name="procedure" rows="5" placeholder="Un paso por línea. Ej. Cortar, saltear, hornear..." required></textarea>
+          </label>
+
+          <button class="view-button" type="submit">Publicar receta</button>
+        </section>
+      </form>
+    </dialog>
+
+    <dialog class="recipe-dialog" id="rulesDialog">
+      <div class="dialog-card rules-card">
+        <button class="icon-button close-rules" aria-label="Cerrar reglas">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+        <div class="form-header">
+          <p class="eyebrow">Reglas de comunidad</p>
+          <h2>Publicar con buen gusto</h2>
+          <p>Estas reglas mantienen el recetario ordenado, familiar y útil para todos.</p>
+        </div>
+        <ul class="rules-list">
+          <li>Solo se permiten recetas de cocina con ingredientes, tiempo y procedimiento claros.</li>
+          <li>No se acepta contenido sexual, subido de tono, ofensivo, discriminatorio o violento.</li>
+          <li>La foto debe representar el plato o una referencia culinaria apropiada.</li>
+          <li>No publiques datos personales, contraseñas, enlaces sospechosos ni spam.</li>
+          <li>La IA moderadora puede bloquear o eliminar recetas propias que incumplan estas reglas.</li>
+        </ul>
+      </div>
+    </dialog>
+
+    <script src="./script.js"></script>
+  </body>
+</html>
